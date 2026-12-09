@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    TURZX SC Mini: Star Citizen dashboard straight to one or two 3.5-inch serial displays, as one tray app.
+      dotnet publish src/TURZX.SC.Mini -c Release
+          exe + DLLs + ships\ (needs the .NET 10 Desktop Runtime)
+      dotnet publish src/TURZX.SC.Mini -c Release -p:SelfContained=true -p:PublishSingleFile=true
+          one exe (~50 MB, runs without .NET) + ships\
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile Condition="'$(PublishSingleFile)' == 'true'">true</EnableCompressionInSingleFile>
+    <DebugType>embedded</DebugType>
+    <!-- No pdb/xml of referenced projects next to the exe. -->
+    <AllowedReferenceRelatedFileExtensions>.none</AllowedReferenceRelatedFileExtensions>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>TURZX.SC.Mini</AssemblyName>
+    <RootNamespace>TURZX.StarCitizen.Mini</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>sc-mini.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Display protocols (Turzx serial, XuanFang, large Turzx USB displays) and port detection. -->
+    <Compile Include="../Shared/Display/*.cs" Link="Shared/Display/%(Filename)%(Extension)" />
+    <!-- Star Citizen telemetry, values and the dashboard. -->
+    <Compile Include="../Shared/Telemetry/*.cs" Link="Shared/Telemetry/%(Filename)%(Extension)" />
+    <Protobuf Include="../Shared/Telemetry/Protos/sc_telemetry_v1.proto" GrpcServices="Client" Link="Protos/sc_telemetry_v1.proto" />
+    <!-- Ship pictures as a folder next to the exe (own pictures can be added there). -->
+    <None Include="../../ships/*.png;../../ships/ship-kinds.json;../../ships/README.txt" Link="ships/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="../../LICENSE;../../THIRD-PARTY-NOTICES.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="sc-mini.ico" LogicalName="sc-mini.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../TURZX.WinUsbDisplay/TURZX.WinUsbDisplay.csproj" />
+    <PackageReference Include="Google.Protobuf" Version="3.36.2" />
+    <PackageReference Include="Grpc.Net.Client" Version="2.85.0" />
+    <PackageReference Include="Grpc.Tools" Version="2.86.0" PrivateAssets="All" />
+    <PackageReference Include="System.IO.Ports" Version="10.0.3" />
+  </ItemGroup>
+</Project>

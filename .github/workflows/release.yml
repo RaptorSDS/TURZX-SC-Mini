@@ -1,0 +1,62 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          $tag = '${{ github.event.release.tag_name }}'
+          if ($tag -match '^v?(\d+\.\d+\.\d+)') { $v = $Matches[1]; $name = $tag }
+          else { $v = '0.0.0'; $name = "dev-$('${{ github.sha }}'.Substring(0,7))" }
+          "number=$v" >> $env:GITHUB_OUTPUT
+          "name=$name" >> $env:GITHUB_OUTPUT
+
+      - name: Publish (needs .NET 10 Desktop Runtime)
+        run: dotnet publish src/TURZX.SC.Mini -c Release -p:Version=${{ steps.version.outputs.number }} -o out/framework
+
+      - name: Publish (standalone single exe)
+        run: dotnet publish src/TURZX.SC.Mini -c Release -p:Version=${{ steps.version.outputs.number }} -p:SelfContained=true -p:PublishSingleFile=true -o out/standalone
+
+      - name: Pack
+        shell: pwsh
+        run: |
+          $n = '${{ steps.version.outputs.name }}'
+          New-Item -ItemType Directory dist | Out-Null
+          foreach ($d in 'framework', 'standalone') {
+            Copy-Item README.md "out/$d/README.md"
+            Get-ChildItem "out/$d" -Filter *.pdb | Remove-Item
+          }
+          Compress-Archive -Path out/framework/* -DestinationPath "dist/TURZX-SC-Mini-$n-win-x64.zip"
+          Compress-Archive -Path out/standalone/* -DestinationPath "dist/TURZX-SC-Mini-$n-win-x64-standalone.zip"
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TURZX-SC-Mini-${{ steps.version.outputs.name }}
+          path: dist/*.zip
+
+      - name: Attach to release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" (Get-ChildItem dist/*.zip) --clobber
