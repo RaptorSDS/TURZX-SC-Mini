@@ -61,7 +61,7 @@ Danach Star Citizen neu starten.
 | **Vorschau** | aktuelles Bild von Display 1 |
 | **Telemetrie in Star Citizen einschalten…** | schaltet die Schnittstelle wie oben beschrieben ein |
 | **Schiffsbilder-Ordner öffnen** | Ordner `ships` neben der EXE |
-| **Sterne nach 15 min offline** | Bildschirmschoner: Ist das Spiel 15 min zu oder nur im Menü, ziehen 2–3 kleine Sterne um den Ring langsam nach außen. Ab Werk an. |
+| **Sterne nach 15 min offline** | Bildschirmschoner: Ist das Spiel 15 min zu oder nur im Menü, ziehen 4–5 kleine Sterne um den Ring langsam nach außen. Ab Werk an. |
 | **Mit Windows starten** | Eintrag unter `HKCU\…\Run` |
 
 Beim ersten Start wird ein Turzx-Port automatisch Display 1 und ein XuanFang-Port Display 2 zugeordnet.

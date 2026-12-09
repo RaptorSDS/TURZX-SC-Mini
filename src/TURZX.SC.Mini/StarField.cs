@@ -5,8 +5,8 @@ namespace TURZX.StarCitizen.Mini;
 
 /// <summary>
 /// Screen saver for the offline screen: once Star Citizen has been closed (or logged out to the menu) for
-/// <see cref="IdleAfter"/>, 2-3 small stars appear just outside the ring at random angles and drift slowly
-/// outwards for <see cref="Lifetime"/>, reaching the edge of the screen; then the next 2-3 take their place.
+/// <see cref="IdleAfter"/>, 4-5 small stars appear just outside the ring at random angles and drift slowly
+/// outwards for <see cref="Lifetime"/>, reaching the edge of the screen; then the next 4-5 take their place.
 /// Positions are relative to the screen centre, so portrait and landscape show the same stars.
 /// </summary>
 internal sealed class StarField
@@ -45,7 +45,7 @@ internal sealed class StarField
     {
         stars.Clear();
         bornAt = now;
-        int count = random.Next(2, 4);
+        int count = random.Next(4, 6);
         double first = random.NextDouble() * Math.PI * 2;
         for (int i = 0; i < count; i++)
         {
