@@ -22,6 +22,7 @@ siehe [Lizenz](#lizenz).
 - Schiffsbilder für 18 Schiffsklassen, alle ~300 Schiffe und Fahrzeuge zugeordnet; eigene Bilder einfach in
   den Ordner `ships` legen
 - Abgesteckte Displays werden automatisch wieder verbunden
+- Sterne als Bildschirmschoner, wenn das Spiel länger aus ist
 
 ## Download
 
@@ -60,6 +61,7 @@ Danach Star Citizen neu starten.
 | **Vorschau** | aktuelles Bild von Display 1 |
 | **Telemetrie in Star Citizen einschalten…** | schaltet die Schnittstelle wie oben beschrieben ein |
 | **Schiffsbilder-Ordner öffnen** | Ordner `ships` neben der EXE |
+| **Sterne nach 15 min offline** | Bildschirmschoner: Ist das Spiel 15 min zu oder nur im Menü, ziehen 2–3 kleine Sterne um den Ring langsam nach außen. Ab Werk an. |
 | **Mit Windows starten** | Eintrag unter `HKCU\…\Run` |
 
 Beim ersten Start wird ein Turzx-Port automatisch Display 1 und ein XuanFang-Port Display 2 zugeordnet.

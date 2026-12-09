@@ -86,6 +86,7 @@ internal sealed class MiniTray : ApplicationContext
     {
         using var dashboard = new Dashboard(shipsFolder);
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        var starField = new StarField();
         do
         {
             try
@@ -96,6 +97,13 @@ internal sealed class MiniTray : ApplicationContext
                 bool[] landscape = outputs.Select(o => o.Landscape).ToArray();
                 Bitmap? tall = landscape.Any(l => !l) ? dashboard.Render(values, landscape: false) : null;
                 Bitmap? wide = landscape.Any(l => l) ? dashboard.Render(values, landscape: true) : null;
+                // Screen saver: 15 min offline or in the menu -> slowly drifting stars round the ring.
+                DateTime now = DateTime.UtcNow;
+                if (starField.Tick(state, now) && settings.Stars)
+                {
+                    if (tall is not null) starField.Draw(tall, now);
+                    if (wide is not null) starField.Draw(wide, now);
+                }
                 for (int i = 0; i < outputs.Length; i++)
                     outputs[i].Show(landscape[i] ? wide! : tall!);
                 Bitmap screen = landscape[0] ? wide! : tall!;
@@ -144,6 +152,11 @@ internal sealed class MiniTray : ApplicationContext
         menu.Items.Add("Vorschau", null, (_, _) => ShowPreview());
         menu.Items.Add("Telemetrie in Star Citizen einschalten…", null, (_, _) => EnableTelemetry());
         menu.Items.Add("Schiffsbilder-Ordner öffnen", null, (_, _) => OpenFolder(ShipsFolder.Path_));
+        menu.Items.Add(new ToolStripMenuItem("Sterne nach 15 min offline", null, (_, _) =>
+        {
+            settings.Stars = !settings.Stars;
+            settings.Save();
+        }) { Checked = settings.Stars });
         menu.Items.Add(new ToolStripMenuItem("Mit Windows starten", null, (_, _) => ToggleAutostart()) { Checked = AutostartOn });
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Beenden", null, (_, _) => ExitThread());

@@ -13,6 +13,8 @@ internal sealed class MiniSettings
     /// <summary>Optional Game.log; when set, the server address is read from it on every connect.</summary>
     public string? GameLog { get; set; }
     public List<DisplaySlot> Displays { get; set; } = [];
+    /// <summary>Stars drifting round the ring after 15 minutes offline or in the menu (screen saver).</summary>
+    public bool Stars { get; set; } = true;
 
     internal static string Folder => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TURZX.SC.Mini");
