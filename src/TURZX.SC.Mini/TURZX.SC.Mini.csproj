@@ -33,7 +33,7 @@
     <Protobuf Include="../Shared/Telemetry/Protos/sc_telemetry_v1.proto" GrpcServices="Client" Link="Protos/sc_telemetry_v1.proto" />
     <!-- Ship pictures as a folder next to the exe (own pictures can be added there). -->
     <None Include="../../ships/*.png;../../ships/ship-kinds.json;../../ships/README.txt" Link="ships/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
-    <None Include="../../LICENSE;../../THIRD-PARTY-NOTICES.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="../../LICENSE.md;../../THIRD-PARTY-NOTICES.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="sc-mini.ico" LogicalName="sc-mini.ico" />

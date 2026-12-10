@@ -7,7 +7,7 @@ bekommen dasselbe Bild hochskaliert.
 
 ![Dashboard im Querformat](docs/vorschau-quer.png)
 
-Erstellt von **Tobias ([@RaptorSDS](https://github.com/RaptorSDS))**. Nur für nicht-kommerzielle Nutzung,
+Erstellt von **Tobias Baumann ([@RaptorSDS](https://github.com/RaptorSDS))**. Nur für nicht-kommerzielle Nutzung,
 siehe [Lizenz](#lizenz).
 
 > Inoffizielles Fan-Projekt. Nicht verbunden mit Cloud Imperium Games, Roberts Space Industries oder dem
@@ -139,12 +139,12 @@ Vollständige Hinweise und Lizenztexte der Fremdteile: [THIRD-PARTY-NOTICES.md](
 
 ## Lizenz
 
-Copyright © 2026 Tobias ([@RaptorSDS](https://github.com/RaptorSDS)).
+Copyright © 2026 Tobias Baumann ([@RaptorSDS](https://github.com/RaptorSDS)).
 
-Dieses Projekt steht unter der **[PolyForm Noncommercial License 1.0.0](LICENSE)**:
+Dieses Projekt steht unter der **[PolyForm Noncommercial License 1.0.0](LICENSE.md)**:
 
 - ✅ privat nutzen, ändern, weitergeben, für Hobby, Bildung, Forschung und gemeinnützige Zwecke
-- ✅ Bedingung: der Hinweis auf den Ersteller (`Required Notice` in [LICENSE](LICENSE)) muss bei jeder Weitergabe erhalten bleiben
+- ✅ Bedingung: der Hinweis auf den Ersteller (`Required Notice` in [LICENSE.md](LICENSE.md)) muss bei jeder Weitergabe erhalten bleiben
 - ❌ keine kommerzielle Nutzung (z. B. Verkauf, Beilage zu verkaufter Hardware, Einbau in kommerzielle Produkte)
 
 Für eine kommerzielle Nutzung bitte vorher den Ersteller fragen. Übernommene Teile von Dritten behalten ihre
