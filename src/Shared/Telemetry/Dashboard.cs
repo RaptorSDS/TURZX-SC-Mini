@@ -33,7 +33,7 @@ internal sealed class Dashboard : IDisposable
 
     private readonly ShipImages ships;
     private readonly FontFamily family;
-    private readonly Font small, label, value, big, title;
+    private readonly Font small, label, value, big, title, chip;
 
     public Dashboard(string? shipsFolder)
     {
@@ -41,6 +41,7 @@ internal sealed class Dashboard : IDisposable
         family = new[] { "Bahnschrift", "Segoe UI", "Arial" }
             .Select(TryFamily).FirstOrDefault(f => f is not null) ?? FontFamily.GenericSansSerif;
         small = new Font(family, 8.5f, FontStyle.Regular, GraphicsUnit.Point);
+        chip = new Font(family, 9f, FontStyle.Bold, GraphicsUnit.Point);
         label = new Font(family, 9.5f, FontStyle.Regular, GraphicsUnit.Point);
         value = new Font(family, 12f, FontStyle.Bold, GraphicsUnit.Point);
         big = new Font(family, 20f, FontStyle.Bold, GraphicsUnit.Point);
@@ -139,8 +140,10 @@ internal sealed class Dashboard : IDisposable
         int x = 8;
         x = Chip(g, x, 266, "GEAR " + (Str(v, "gear") ?? "-"), Str(v, "gear") == "DOWN" ? Good : Dim, dimmed);
         x = Chip(g, x, 266, "LIGHT", Bool(v, "lights") == true ? Accent : Dim, dimmed);
-        x = Chip(g, x, 266, Bool(v, "coupled") == false ? "DECOUPLED" : "COUPLED", Bool(v, "coupled") == false ? Warn : Dim, dimmed);
-        Chip(g, x, 266, $"CM {Num(v, "decoys", "0")}/{Num(v, "noise", "0")}", Dim, dimmed);
+        x = Chip(g, x, 266, Bool(v, "coupled") == false ? "DECOUPL." : "COUPLED", Bool(v, "coupled") == false ? Warn : Dim, dimmed);
+        x = Chip(g, x, 266, $"CM {Num(v, "decoys", "0")}/{Num(v, "noise", "0")}", Dim, dimmed);
+        // The telemetry has no autopilot field; cruise control (IFCS cruise mode) is the closest.
+        Chip(g, x, 266, "CRUISE", Bool(v, "cruise") == true ? Accent : Dim, dimmed);
 
         // Warning lights.
         // Warning lights: major (red, with "!") first, then minor ones in amber, like the cockpit shows them.
@@ -153,7 +156,7 @@ internal sealed class Dashboard : IDisposable
             {
                 string text = Fit(g, "! " + major, value, 304);
                 DrawText(g, text, value, Bad, wx, 292);
-                wx += g.MeasureString(text + " ", value).Width;
+                wx += g.MeasureString(text, value).Width + 6;   // GDI+ drops a trailing space, so add the gap by hand
             }
             if (minor.Length > 0 && wx < 300)
                 DrawText(g, Fit(g, minor, value, (int)(312 - wx)), value, Warn, wx, 292);
@@ -217,7 +220,8 @@ internal sealed class Dashboard : IDisposable
         x = Chip(g, x, 238, "GEAR " + (Str(v, "gear") ?? "-"), Str(v, "gear") == "DOWN" ? Good : Dim, dimmed);
         x = Chip(g, x, 238, "LIGHT", Bool(v, "lights") == true ? Accent : Dim, dimmed);
         Chip(g, x, 238, Bool(v, "coupled") == false ? "DECOUPL." : "COUPLED", Bool(v, "coupled") == false ? Warn : Dim, dimmed);
-        Chip(g, 6, 262, $"CM {Num(v, "decoys", "0")}/{Num(v, "noise", "0")}", Dim, dimmed);
+        x = Chip(g, 6, 262, $"CM {Num(v, "decoys", "0")}/{Num(v, "noise", "0")}", Dim, dimmed);
+        Chip(g, x, 262, "CRUISE", Bool(v, "cruise") == true ? Accent : Dim, dimmed);
 
         string major = Str(v, "warnings_major") ?? "";
         string minor = Str(v, "warnings_minor") ?? (major.Length == 0 ? Str(v, "warnings") ?? "" : "");
@@ -228,7 +232,7 @@ internal sealed class Dashboard : IDisposable
             {
                 string text = Fit(g, "! " + major, value, w - 12);
                 DrawText(g, text, value, Bad, wx, 290);
-                wx += g.MeasureString(text + " ", value).Width;
+                wx += g.MeasureString(text, value).Width + 6;   // GDI+ drops a trailing space, so add the gap by hand
             }
             if (minor.Length > 0 && wx < w - 20)
                 DrawText(g, Fit(g, minor, value, (int)(w - 6 - wx)), value, Warn, wx, 290);
@@ -354,15 +358,22 @@ internal sealed class Dashboard : IDisposable
         g.DrawRectangle(pen, frame);
     }
 
+    /// <summary>
+    /// Status chip. Active (a colour other than Dim): filled in that colour with black bold text, readable at low
+    /// backlight. Inactive: dark panel, light frame and near-white text. Not on board: all dimmed.
+    /// </summary>
     private int Chip(Graphics g, int x, int y, string text, Color color, bool dimmed)
     {
-        Color c = dimmed ? Dim : color;
-        int w = (int)Math.Ceiling(g.MeasureString(text, small).Width) + 6;
-        Fill(g, Panel, x, y, w, 18);
-        using (var pen = new Pen(c)) g.DrawRectangle(pen, x, y, w, 18);
-        DrawText(g, text, small, c, x + 3, y + 3);
-        return x + w + 5;
+        const int h = 20;
+        bool active = !dimmed && color != Dim;
+        int w = (int)Math.Ceiling(g.MeasureString(text, chip).Width) + 5;
+        Fill(g, active ? color : dimmed ? Back : Panel, x, y, w, h);
+        using (var pen = new Pen(active ? color : dimmed ? Line : Frame)) g.DrawRectangle(pen, x, y, w, h);
+        DrawText(g, text, chip, active ? Back : dimmed ? Dim : ChipText, x + 2.5f, y + 3);
+        return x + w + 3;
     }
+
+    private static readonly Color ChipText = Color.FromArgb(225, 236, 245);
 
     private void Badge(Graphics g, string text, int x, int y, Color color, bool alignRight)
     {
@@ -443,6 +454,6 @@ internal sealed class Dashboard : IDisposable
     public void Dispose()
     {
         ships.Dispose();
-        small.Dispose(); label.Dispose(); value.Dispose(); big.Dispose(); title.Dispose();
+        small.Dispose(); label.Dispose(); value.Dispose(); big.Dispose(); title.Dispose(); chip.Dispose();
     }
 }
